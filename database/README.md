@@ -151,3 +151,35 @@ These setup and import commands are intended for
 a new, empty database. Do not repeat the import
 on a database that already contains the sales records.
 
+
+## Automatic Database Initialization
+
+The init.sql file automatically creates and populates
+the PostgreSQL database when a new database is initialized.
+
+The initialization process:
+1. Creates the branches and sales tables.
+2. Creates the sales_import table.
+3. Inserts the three supermarket branches.
+4. Imports the 1,000 transactions from the CSV file.
+5. Transfers the transactions into the sales table.
+6. Verifies the total number of sales records.
+
+The initialization file uses these container paths:
+- /project-database for the SQL files.
+- /project-data for the CSV dataset.
+
+The file must be mounted into PostgreSQL at
+/docker-entrypoint-initdb.d/init.sql.
+
+Testing Results:
+- Branches created: 3
+- CSV records imported: 1,000
+- Sales records loaded: 1,000
+
+The initialization was successfully tested using a
+separate PostgreSQL 17 Docker container.
+
+This automatic setup runs when PostgreSQL initializes
+a new, empty database. Docker Compose integration
+is still required for the complete application.
