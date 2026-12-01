@@ -17,23 +17,51 @@ st.write(
     "charts, and business insights."
 )
 
-st.info("Dashboard development is currently in progress.")
 
 
 
 import pandas as pd
+import psycopg2
+import os
 from pathlib import Path
 
-# Find the CSV file in the project's data folder
-csv_path = Path(__file__).resolve().parent.parent / "data" / "SuperMarket Analysis.csv"
+def get_connection():
+    return psycopg2.connect(
+        host=os.getenv("DB_HOST", "db"),
+        port=os.getenv("DB_PORT", "5432"),
+        database=os.getenv("DB_NAME", "supermarket_sales"),
+        user=os.getenv("DB_USER", "supermarket_user"),
+        password=os.getenv("DB_PASSWORD")
+    )
 
-# Load the supermarket sales dataset
-if csv_path.exists():
-    df = pd.read_csv(csv_path)
+# Load supermarket sales from PostgreSQL
+try:
+    with get_connection() as conn:
+        with conn.cursor() as cursor:
+            cursor.execute("""
+                SELECT
+                    invoice_id AS "Invoice ID",
+                    branch_id AS "Branch",
+                    product_line AS "Product line",
+                    sales AS "Sales",
+                    rating AS "Rating",
+                    sale_date AS "Date"
+                FROM sales;
+            """)
+
+            df = pd.DataFrame(
+                cursor.fetchall(),
+                columns=[col[0] for col in cursor.description]
+            )
+
+            df["Sales"] = df["Sales"].astype(float)
+            df["Rating"] = df["Rating"].astype(float)
+            df["Date"] = pd.to_datetime(df["Date"])
+
     
 
     st.header("Supermarket Sales Data")
-    st.success("Dataset loaded successfully!")
+    st.success("Connected to PostgreSQL database successfully!")
 
 # Interactive branch filter
     st.sidebar.header("Dashboard Filters")
@@ -132,6 +160,6 @@ if csv_path.exists():
 
     st.write(f"Total records: {len(df)}")
     st.write(f"Total columns: {len(df.columns)}")
-else:
-    st.error(f"Dataset not found: {csv_path}")
+except psycopg2.Error as e:
+    st.error(f"Database connection failed: {e}")
 
