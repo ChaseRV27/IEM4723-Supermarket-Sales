@@ -112,8 +112,6 @@ PostgreSQL types are recommendations for schema review.
 ## Current status and remaining work
 
 Initial dataset inspection and the data dictionary are complete.
-PostgreSQL import and SQL execution have not been verified in this work.
+PostgreSQL initialization and all five analysis queries were verified on November 30, 2026. See `docs/verification.md`.
 
-Next steps are to review `database/schema.sql`, align analysis queries
-with its table and column names, and test the queries after the database
-is available.
+Remaining work includes verifying startup from a fresh clone of the published Compose configuration.

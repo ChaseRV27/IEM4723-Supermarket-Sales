@@ -3,7 +3,8 @@
 -- Milestone 1: Initial analysis queries
 --
 -- Names checked against database/schema.sql.
--- Status: Draft queries; not yet executed or tested.
+-- Status: All five queries executed successfully in PostgreSQL 17 on 2026-11-30.
+-- Results and evidence: docs/verification.md.
 -- Sales amounts use the sales column, which includes tax.
 
 -- 1. What is the total sales amount, including tax?

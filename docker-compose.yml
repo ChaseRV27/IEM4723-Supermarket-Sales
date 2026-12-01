@@ -1,0 +1,45 @@
+services:
+  db:
+    image: postgres:17
+    environment:
+      POSTGRES_DB: supermarket_sales
+      POSTGRES_USER: supermarket_user
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-local-demo-only-change-me}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./database:/project-database:ro
+      - ./Data:/project-data:ro
+      - ./database/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U supermarket_user -d supermarket_sales && psql -U supermarket_user -d supermarket_sales -tAc 'SELECT COUNT(*) = 1000 FROM sales' | grep -qx t"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+      start_period: 20s
+    restart: unless-stopped
+
+  dashboard:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    ports:
+      - "127.0.0.1:8501:8501"
+    environment:
+      DB_HOST: db
+      DB_PORT: "5432"
+      DB_NAME: supermarket_sales
+      DB_USER: supermarket_user
+      DB_PASSWORD: ${DB_PASSWORD:-local-demo-only-change-me}
+    depends_on:
+      db:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8501/_stcore/health', timeout=4)"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 20s
+    restart: unless-stopped
+
+volumes:
+  postgres_data:
